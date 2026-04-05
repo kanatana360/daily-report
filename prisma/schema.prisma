@@ -1,0 +1,116 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────
+
+enum ReportStatus {
+  draft
+  submitted
+  approved
+}
+
+enum TargetSection {
+  problem
+  plan
+}
+
+// ─────────────────────────────────────────────
+// Models
+// ─────────────────────────────────────────────
+
+model Salesperson {
+  id         String   @id @default(uuid())
+  name       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(255)
+  password   String
+  department String   @db.VarChar(100)
+  managerId  String?  @map("manager_id")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  // Self-referential: manager
+  manager    Salesperson?  @relation(name: "management", fields: [managerId], references: [id], onDelete: SetNull)
+  // Self-referential: subordinates
+  subordinates Salesperson[] @relation(name: "management")
+
+  // Relations
+  dailyReports    DailyReport[]    @relation("SalespersonReports")
+  managerComments ManagerComment[] @relation("CommenterComments")
+
+  @@map("salespersons")
+}
+
+model Customer {
+  id         String   @id @default(uuid())
+  name       String   @db.VarChar(100)
+  company    String   @db.VarChar(200)
+  department String?  @db.VarChar(100)
+  phone      String?  @db.VarChar(20)
+  email      String?  @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  visitRecords VisitRecord[]
+
+  @@map("customers")
+}
+
+model DailyReport {
+  id            String       @id @default(uuid())
+  salespersonId String       @map("salesperson_id")
+  reportDate    DateTime     @map("report_date") @db.Date
+  problem       String?      @db.Text
+  plan          String?      @db.Text
+  status        ReportStatus @default(draft)
+  submittedAt   DateTime?    @map("submitted_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  salesperson     Salesperson      @relation(name: "SalespersonReports", fields: [salespersonId], references: [id])
+  visitRecords    VisitRecord[]
+  managerComments ManagerComment[]
+
+  @@unique([salespersonId, reportDate])
+  @@map("daily_reports")
+}
+
+model VisitRecord {
+  id            String   @id @default(uuid())
+  dailyReportId String   @map("daily_report_id")
+  customerId    String   @map("customer_id")
+  visitedAt     String   @map("visited_at") @db.VarChar(5) // HH:mm
+  content       String   @db.Text
+  nextAction    String?  @map("next_action") @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  customer    Customer    @relation(fields: [customerId], references: [id])
+
+  @@map("visit_records")
+}
+
+model ManagerComment {
+  id            String        @id @default(uuid())
+  dailyReportId String        @map("daily_report_id")
+  commenterId   String        @map("commenter_id")
+  targetSection TargetSection @map("target_section")
+  body          String        @db.Text
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  dailyReport DailyReport @relation(fields: [dailyReportId], references: [id], onDelete: Cascade)
+  commenter   Salesperson @relation(name: "CommenterComments", fields: [commenterId], references: [id])
+
+  @@map("manager_comments")
+}

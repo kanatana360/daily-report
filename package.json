@@ -16,7 +16,6 @@
   "dependencies": {
     "@prisma/adapter-pg": "^7.6.0",
     "@prisma/client": "^7.6.0",
-    "@types/pg": "^8.20.0",
     "dotenv": "^17.4.0",
     "next": "16.2.2",
     "pg": "^8.20.0",
@@ -25,7 +24,7 @@
     "react-dom": "19.2.4"
   },
   "lint-staged": {
-    "*.{ts,tsx}": [
+    "**/*.{ts,tsx}": [
       "eslint --fix",
       "bash -c 'tsc --noEmit'"
     ]
@@ -36,6 +35,7 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20",
+    "@types/pg": "^8.20.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@typescript-eslint/eslint-plugin": "^8.58.0",
