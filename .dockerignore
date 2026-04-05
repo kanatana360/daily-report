@@ -1,0 +1,9 @@
+.git
+.github
+.husky
+.next
+node_modules
+doc
+*.md
+*.env*
+Makefile
