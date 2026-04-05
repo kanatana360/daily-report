@@ -24,7 +24,7 @@
     "react-dom": "19.2.4"
   },
   "lint-staged": {
-    "*.{ts,tsx}": [
+    "**/*.{ts,tsx}": [
       "eslint --fix",
       "bash -c 'tsc --noEmit'"
     ]
